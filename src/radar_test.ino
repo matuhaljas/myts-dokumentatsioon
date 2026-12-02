@@ -1,7 +1,8 @@
 /*
   Projekt Müts – prototüübi test.
-  Servo pühib 15°–165° sammuga 2°, igas asendis mõõdetakse HC-SR04-ga kaugus
-  ja jadaporti saadetakse rida "nurk,kaugus_cm" (0 = kaja ei tulnud).
+  Servo pühib 15°–165° sammuga 2°, igas asendis mõõdetakse HC-SR04-ga kaugust
+  5 korda ning jadaporti saadetakse rida "nurk,kaugus_cm", kus kaugus on
+  keskmiste kolme näidu keskmine (0 = kaja ei tulnud).
 */
 #include <Servo.h>
 
@@ -17,6 +18,8 @@ const int  SAMM       = 2;      // nurga samm (kraadi)
 const int  OOTUS_MS   = 40;     // servo liikumise ja kaja sumbumise aeg
 const long TIMEOUT_US = 25000;  // kaja ootamise piir (~4 m)
 const int  JAGAJA     = 58;     // µs ühe cm kohta edasi-tagasi (temperatuuriga muutub veidi)
+const int  NAITE_ARV  = 5;      // mõõtmisi ühe nurga kohta
+const int  NAITE_VAHE_MS = 10;  // paus mõõtmiste vahel
 
 Servo servo;
 int nurk = NURK_MIN;
@@ -31,6 +34,31 @@ int moodaKaugus() {
   digitalWrite(TRIG_PIN, LOW);
   long kestus = pulseIn(ECHO_PIN, HIGH, TIMEOUT_US);  // 0 kui aeg sai otsa
   return kestus / JAGAJA;
+}
+
+// mõõdab NAITE_ARV korda, jätab välja kajata näidud (0), sorteerib ülejäänud
+// ja võtab keskmise kolme keskmise (5 näidu korral jäävad välja väikseim ja suurim).
+// Kui kehtivaid näite on alla kolme, tagastab 0.
+int moodaKeskmine() {
+  int naidud[NAITE_ARV];
+  int n = 0;
+  for (int i = 0; i < NAITE_ARV; i++) {
+    int k = moodaKaugus();
+    if (k > 0) naidud[n++] = k;   // jätame alles ainult kehtivad näidud
+    delay(NAITE_VAHE_MS);         // eelmise piiksu kaja peab sumbuma
+  }
+  if (n < 3) return 0;
+
+  // sorteerime kasvavalt (pistemeetod, 5 elemendi jaoks piisav)
+  for (int i = 1; i < n; i++) {
+    int v = naidud[i];
+    int j = i - 1;
+    while (j >= 0 && naidud[j] > v) { naidud[j + 1] = naidud[j]; j--; }
+    naidud[j + 1] = v;
+  }
+
+  int algus = (n - 3) / 2;  // 5 näitu -> 1, 3 või 4 näitu -> 0
+  return (naidud[algus] + naidud[algus + 1] + naidud[algus + 2] + 1) / 3;  // +1 ümardab
 }
 
 void setup() {
@@ -48,7 +76,7 @@ void loop() {
 
   Serial.print(nurk);             // saada "nurk,kaugus_cm"
   Serial.print(',');
-  Serial.println(moodaKaugus());
+  Serial.println(moodaKeskmine());
 
   // piiril pööra suund ümber
   if (nurk + suund > NURK_MAX || nurk + suund < NURK_MIN) suund = -suund;

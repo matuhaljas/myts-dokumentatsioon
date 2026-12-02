@@ -25,7 +25,7 @@
 <script>
 // === SEADED (vastavad dokumentatsiooni nõuetele) ===
 const ULATUS_CM = 300;    // kaugemaid punkte ei kuvata
-const PUNKTI_ELUIGA = 6000; // ms, pärast seda punkt kustub
+const PUNKTI_ELUIGA = 20000; // ms, pärast seda punkt kustub (üks pühe võtab kuni ~16 s)
 const BAUD = 115200;        // sama mis radar_test.ino Serial.begin()
 
 const canvas = document.getElementById('radar');
@@ -88,7 +88,7 @@ function joonista() {
   ctx.strokeStyle = '#5f5'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(sx, sy); ctx.stroke();
 
-  // punktid, mis tuhmuvad 6 s jooksul
+  // punktid, mis tuhmuvad 20 s jooksul
   for (const [nurk, p] of punktid) {
     const vanus = nyyd - p.aeg;
     if (vanus > PUNKTI_ELUIGA) { punktid.delete(nurk); continue; }

@@ -31,12 +31,12 @@
 Reeglid kirjeldavad kavandatud käitumist ja täpsustuvad testimise käigus.
 
 - Kui seade saab toite, siis hakkab servo andurit pöörama vahemikus 15°–165° sammuga 2°.
-- Kui servo on jõudnud uude asendisse, siis mõõdab andur kauguse ja Arduino saadab arvutisse rea `nurk,kaugus_cm`.
-- Kui kaja ei tule 25 ms jooksul tagasi (ese on kaugemal kui umbes 4 m või ei peegelda heli), siis saadetakse kauguseks 0 ja radaripildile punkti ei joonistata.
+- Kui servo on jõudnud uude asendisse, siis mõõdab andur kaugust 5 korda, jätab välja väikseima ja suurima näidu ning Arduino saadab arvutisse rea `nurk,kaugus_cm`, kus kaugus on ülejäänud kolme näidu keskmine.
+- Kui kaja ei tule 25 ms jooksul tagasi (ese on kaugemal kui umbes 4 m või ei peegelda heli), see näit jäetakse välja. Kui viiest näidust on kehtivaid alla kolme, saadetakse kauguseks 0 ja radaripildile punkti ei joonistata.
 - Kui servo jõuab vahemiku piirini (15° või 165°), siis muutub pöörlemissuund vastupidiseks.
 - Kui arvuti saab uue mõõtmise, siis joonistatakse radaripildile punkt vastava nurga ja kauguse kohale ning pühkimisjoon liigub samale nurgale.
 - Kui ese on kaugemal kui radaripildi ulatus (300 cm), siis punkti ei kuvata.
-- Kui punkti pole 6 sekundi jooksul uuendatud, siis see kustub.
+- Kui punkti pole 20 sekundi jooksul uuendatud, siis see kustub.
 - Kui ühendus Arduinoga katkeb, siis kuvab radarivaade vastava teate.
 
 ---
@@ -101,9 +101,17 @@ mõõda_kaugus:
     kaugus_cm = kestus / 58
     kui kaja ei tulnud, siis kaugus_cm = 0
 
+mõõda_keskmine:
+    mõõda_kaugus 5 korda, iga mõõtmise järel 10 ms paus
+    jäta välja näidud, kus kaja ei tulnud (0)
+    kui kehtivaid näite on alla 3, siis tagasta 0
+    sorteeri näidud ja tagasta keskmise kolme keskmine
+    (5 näidu korral jäävad välja väikseim ja suurim)
+
 skaneeri(nurk):
     keera servo nurga alla
     oota 40 ms (servo jõuab kohale, eelmine kaja sumbub)
+    kaugus_cm = mõõda_keskmine
     saada jadaporti "nurk,kaugus_cm"
 
 põhitsükkel:
@@ -119,7 +127,7 @@ jäta meelde iga nurga viimane kaugus ja mõõtmise aeg
 joonista pidevalt:
     poolringikujuline võrgustik (kaared iga 50 cm järel, kiired iga 30° järel)
     punkt iga nurga kohta, mille kaugus on vahemikus 1–300 cm
-    punkt muutub läbipaistvamaks ja kustub 6 sekundiga
+    punkt muutub läbipaistvamaks ja kustub 20 sekundiga
     pühkimisjoon viimati mõõdetud nurga suunas
 ```
 
