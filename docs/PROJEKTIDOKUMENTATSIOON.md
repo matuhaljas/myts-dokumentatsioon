@@ -30,10 +30,10 @@
 
 Reeglid kirjeldavad kavandatud käitumist ja täpsustuvad testimise käigus.
 
-- Kui seade saab toite, siis hakkab servo andurit pöörama vahemikus 15°–165° sammuga 2°.
+- Kui seade saab toite, siis hakkab servo andurit pöörama vahemikus 0°–165° sammuga 2°.
 - Kui servo on jõudnud uude asendisse, siis mõõdab andur kaugust 5 korda, jätab välja väikseima ja suurima näidu ning Arduino saadab arvutisse rea `nurk,kaugus_cm`, kus kaugus on ülejäänud kolme näidu keskmine.
 - Kui kaja ei tule 25 ms jooksul tagasi (ese on kaugemal kui umbes 4 m või ei peegelda heli), see näit jäetakse välja. Kui viiest näidust on kehtivaid alla kolme, saadetakse kauguseks 0 ja radaripildile punkti ei joonistata.
-- Kui servo jõuab vahemiku piirini (15° või 165°), siis muutub pöörlemissuund vastupidiseks.
+- Kui servo jõuab vahemiku piirini (0° või 165°), siis muutub pöörlemissuund vastupidiseks.
 - Kui arvuti saab uue mõõtmise, siis joonistatakse radaripildile punkt vastava nurga ja kauguse kohale ning pühkimisjoon liigub samale nurgale.
 - Kui ese on kaugemal kui radaripildi ulatus (300 cm), siis punkti ei kuvata.
 - Kui punkti pole 20 sekundi jooksul uuendatud, siis see kustub.
@@ -115,8 +115,8 @@ skaneeri(nurk):
     saada jadaporti "nurk,kaugus_cm"
 
 põhitsükkel:
-    iga nurga kohta 15°-st 165°-ni sammuga 2°: skaneeri(nurk)
-    iga nurga kohta 165°-st 15°-ni sammuga 2°: skaneeri(nurk)
+    iga nurga kohta 0°-st 165°-ni sammuga 2°: skaneeri(nurk)
+    iga nurga kohta 165°-st 0°-ni sammuga 2°: skaneeri(nurk)
 ```
 
 Arvutipoolne radarivaade:

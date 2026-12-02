@@ -1,6 +1,6 @@
 /*
   Projekt Müts – prototüübi test.
-  Servo pühib 15°–165° sammuga 2°, igas asendis mõõdetakse HC-SR04-ga kaugust
+  Servo pühib 0°–165° sammuga 2°, igas asendis mõõdetakse HC-SR04-ga kaugust
   5 korda ning jadaporti saadetakse rida "nurk,kaugus_cm", kus kaugus on
   keskmiste kolme näidu keskmine (0 = kaja ei tulnud).
 */
@@ -12,7 +12,7 @@ const int TRIG_PIN  = 9;
 const int ECHO_PIN  = 10;
 
 // === KALIBREERIMINE – muuda testimise käigus ===
-const int  NURK_MIN   = 15;     // pühkimise algus (kraadi)
+const int  NURK_MIN   = 0;      // pühkimise algus (kraadi)
 const int  NURK_MAX   = 165;    // pühkimise lõpp (kraadi)
 const int  SAMM       = 2;      // nurga samm (kraadi)
 const int  OOTUS_MS   = 40;     // servo liikumise ja kaja sumbumise aeg
