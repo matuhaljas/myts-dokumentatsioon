@@ -5,7 +5,7 @@
 Arduino-põhine radar, mis pöörab ultraheli-kaugusandurit servo abil ja joonistab ümbruse kaardi arvutiekraanile. Esemed paistavad poolringikujulisel radaripildil täppidena õiges suunas ja õigel kaugusel.
 
 - **Riistvara:** Arduino UNO R4 WiFi, TinkerKit sensorkilp, HC-SR04 ultraheli-kaugusandur, servo Hitec HS-322HD.
-- **Seis:** planeerimisjärgus. Ühendused ja ehitussammud on paika pandud, seade on kokku panemata ja kood lisamata.
+- **Seis:** seade on kokku pandud ja kood töötab riistvaraga. Arduino kood: [`src/radar_test/radar_test.ino`](src/radar_test/radar_test.ino), radarivaade: [`src/radar.html`](src/radar.html) (ava Chrome'is või Edge'is).
 - **Dokumentatsioon:** [`docs/PROJEKTIDOKUMENTATSIOON.md`](docs/PROJEKTIDOKUMENTATSIOON.md)
 - **Komponendid:** [`hardware/komponentide-loetelu.md`](hardware/komponentide-loetelu.md)
 

@@ -1,6 +1,6 @@
 # Projekti dokumentatsioon
 
-> **Seis:** planeerimisjärgus. Riistvara on olemas, ühendused ja ehitussammud on paika pandud, kuid seadet pole veel kokku pandud ega testitud. Programmikood lisatakse hiljem.
+> **Seis:** seade on kokku pandud ja kood töötab riistvaraga. Arduino kood on failis `src/radar_test/radar_test.ino`, radarivaade failis `src/radar.html`.
 
 ## 1. Projekti eesmärk ja seadme lühikirjeldus
 
@@ -110,7 +110,7 @@ mõõda_keskmine:
 
 skaneeri(nurk):
     keera servo nurga alla
-    oota 40 ms (servo jõuab kohale, eelmine kaja sumbub)
+    oota 10 ms (servo jõuab kohale, eelmine kaja sumbub)
     kaugus_cm = mõõda_keskmine
     saada jadaporti "nurk,kaugus_cm"
 
@@ -185,10 +185,10 @@ Hinnanguline ehitusaeg on 2–3 tundi.
 ## 12. Tegemata
 
 - [x] Sensorkilbi pesade viigujärjekorra kontroll (ei sobi servoga, kasutame musti pesi)
-- [ ] Seadme kokkupanek
-- [ ] Koodi kompileerimine ja testimine riistvaraga
+- [x] Seadme kokkupanek
+- [x] Koodi kompileerimine ja testimine riistvaraga
 - [ ] Servo toite katsetamine USB pealt
 - [ ] Anduri kinnitus ja korpus
 - [ ] Ühendusskeemi pilt `hardware/wiring-diagram.png`
-- [ ] Programmikoodi lisamine kataloogi `src/`
+- [x] Programmikoodi lisamine kataloogi `src/`
 - [ ] Pildid ja videod kataloogi `media/`
