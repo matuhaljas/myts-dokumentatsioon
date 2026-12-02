@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Müts – radarivaade</title>
+<style>
+  body { margin: 0; background: #050a05; color: #7f7; font-family: monospace; text-align: center; }
+  header { padding: 12px; }
+  button { background: #0a200a; color: #7f7; border: 1px solid #3a3; padding: 6px 14px; font: inherit; cursor: pointer; margin: 0 4px; }
+  button:hover { background: #134013; }
+  #olek { margin-top: 8px; min-height: 1.2em; }
+  #olek.viga { color: #f66; }
+  canvas { width: 100%; max-width: 900px; display: block; margin: 0 auto; }
+</style>
+</head>
+<body>
+<header>
+  <button id="yhenda">Ühenda Arduinoga</button>
+  <button id="demo">Demo</button>
+  <div id="olek">Ühendamata. Vajuta „Ühenda Arduinoga“ (Chrome või Edge).</div>
+</header>
+<canvas id="radar" width="900" height="500"></canvas>
+
+<script>
+// === SEADED (vastavad dokumentatsiooni nõuetele) ===
+const ULATUS_CM = 300;    // kaugemaid punkte ei kuvata
+const PUNKTI_ELUIGA = 6000; // ms, pärast seda punkt kustub
+const BAUD = 115200;        // sama mis radar_test.ino Serial.begin()
+
+const canvas = document.getElementById('radar');
+const ctx = canvas.getContext('2d');
+const olek = document.getElementById('olek');
+const W = canvas.width, H = canvas.height;
+const cx = W / 2, cy = H - 30, R = Math.min(H - 70, W / 2 - 60); // poolringi keskpunkt ja raadius pikslites
+
+const punktid = new Map(); // nurk -> { kaugus, aeg }
+let pyhkimisNurk = 90;
+
+function naitaOlekut(tekst, viga = false) {
+  olek.textContent = tekst;
+  olek.className = viga ? 'viga' : '';
+}
+
+// nurk 0° = paremal, 90° = otse ees, 180° = vasakul
+function xy(nurk, kaugusCm) {
+  const r = (kaugusCm / ULATUS_CM) * R;
+  const rad = nurk * Math.PI / 180;
+  return [cx + r * Math.cos(rad), cy - r * Math.sin(rad)];
+}
+
+// töötleb ühe rea "nurk,kaugus_cm"
+function lisaMootmine(rida) {
+  const osad = rida.trim().split(',');
+  if (osad.length !== 2) return;
+  const nurk = Number(osad[0]), kaugus = Number(osad[1]);
+  if (!Number.isFinite(nurk) || !Number.isFinite(kaugus) || nurk < 0 || nurk > 180) return;
+  pyhkimisNurk = nurk;
+  if (kaugus > 0 && kaugus <= ULATUS_CM) punktid.set(nurk, { kaugus, aeg: performance.now() });
+  else punktid.delete(nurk); // kaja ei tulnud või liiga kaugel – vana punkt sellel nurgal kaob
+}
+
+function joonista() {
+  const nyyd = performance.now();
+  ctx.fillStyle = '#050a05';
+  ctx.fillRect(0, 0, W, H);
+
+  // kauguskaared iga 50 cm järel
+  ctx.strokeStyle = '#1a4a1a';
+  ctx.fillStyle = '#3a7a3a';
+  ctx.lineWidth = 1;
+  ctx.font = '12px monospace';
+  for (let cm = 50; cm <= ULATUS_CM; cm += 50) {
+    const r = cm / ULATUS_CM * R;
+    ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI, 2 * Math.PI); ctx.stroke();
+    ctx.fillText(cm + ' cm', cx + r + 4, cy + 14);
+  }
+  // nurgajooned iga 30° järel
+  for (let n = 0; n <= 180; n += 30) {
+    const [x, y] = xy(n, ULATUS_CM);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
+    const [tx, ty] = xy(n, ULATUS_CM * 1.06);
+    ctx.fillText(n + '°', tx - 10, ty);
+  }
+
+  // pühkimisjoon
+  const [sx, sy] = xy(pyhkimisNurk, ULATUS_CM);
+  ctx.strokeStyle = '#5f5'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(sx, sy); ctx.stroke();
+
+  // punktid, mis tuhmuvad 6 s jooksul
+  for (const [nurk, p] of punktid) {
+    const vanus = nyyd - p.aeg;
+    if (vanus > PUNKTI_ELUIGA) { punktid.delete(nurk); continue; }
+    const [x, y] = xy(nurk, p.kaugus);
+    ctx.fillStyle = `rgba(255, 70, 70, ${1 - vanus / PUNKTI_ELUIGA})`;
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fill();
+  }
+
+  ctx.fillStyle = '#7f7';
+  ctx.fillText(`nurk ${pyhkimisNurk}°`, 10, 20);
+  requestAnimationFrame(joonista);
+}
+requestAnimationFrame(joonista);
+
+// === JADAPORT (Web Serial API) ===
+let demoTaimer = null;
+
+document.getElementById('yhenda').onclick = async () => {
+  if (!('serial' in navigator)) {
+    naitaOlekut('See brauser ei toeta jadaporti. Kasuta Chrome’i või Edge’i.', true);
+    return;
+  }
+  peataDemo();
+  let port;
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: BAUD });
+  } catch (e) {
+    naitaOlekut('Ühendamine ebaõnnestus: ' + e.message, true);
+    return;
+  }
+  naitaOlekut('Ühendatud. Andmed tulevad…');
+  const lugeja = port.readable.pipeThrough(new TextDecoderStream()).getReader();
+  let puhver = '';
+  try {
+    while (true) {
+      const { value, done } = await lugeja.read();
+      if (done) break;
+      puhver += value;
+      const read = puhver.split('\n');
+      puhver = read.pop(); // viimane võib olla poolik
+      read.forEach(lisaMootmine);
+    }
+  } catch (e) {
+    // juhe tõmmati välja vms
+  }
+  naitaOlekut('Ühendus Arduinoga katkes. Ühenda uuesti.', true);
+  try { await port.close(); } catch (e) {}
+};
+
+// navigator.serial annab teada ka siis, kui USB eemaldatakse
+if ('serial' in navigator) {
+  navigator.serial.addEventListener('disconnect', () => naitaOlekut('Ühendus Arduinoga katkes. Ühenda uuesti.', true));
+}
+
+// === DEMO: simuleerib Arduinot ilma riistvarata ===
+function peataDemo() { clearInterval(demoTaimer); demoTaimer = null; }
+
+document.getElementById('demo').onclick = () => {
+  if (demoTaimer) { peataDemo(); naitaOlekut('Demo peatatud.'); return; }
+  let nurk = 15, samm = 2;
+  naitaOlekut('Demo – andmed on välja mõeldud.');
+  demoTaimer = setInterval(() => {
+    // kaks "eset": sein ~150 cm ja lähedal kast 60–80°
+    let kaugus = nurk > 60 && nurk < 80 ? 70 : 150 + Math.round(Math.random() * 6);
+    if (Math.random() < 0.05) kaugus = 0; // aeg-ajalt kaja ei tule
+    lisaMootmine(`${nurk},${kaugus}`);
+    if (nurk + samm > 165 || nurk + samm < 15) samm = -samm;
+    nurk += samm;
+  }, 40);
+};
+</script>
+</body>
+</html>

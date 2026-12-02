@@ -35,7 +35,7 @@ Reeglid kirjeldavad kavandatud käitumist ja täpsustuvad testimise käigus.
 - Kui kaja ei tule 25 ms jooksul tagasi (ese on kaugemal kui umbes 4 m või ei peegelda heli), siis saadetakse kauguseks 0 ja radaripildile punkti ei joonistata.
 - Kui servo jõuab vahemiku piirini (15° või 165°), siis muutub pöörlemissuund vastupidiseks.
 - Kui arvuti saab uue mõõtmise, siis joonistatakse radaripildile punkt vastava nurga ja kauguse kohale ning pühkimisjoon liigub samale nurgale.
-- Kui ese on kaugemal kui radaripildi ulatus (200 cm), siis punkti ei kuvata.
+- Kui ese on kaugemal kui radaripildi ulatus (300 cm), siis punkti ei kuvata.
 - Kui punkti pole 6 sekundi jooksul uuendatud, siis see kustub.
 - Kui ühendus Arduinoga katkeb, siis kuvab radarivaade vastava teate.
 
@@ -118,7 +118,7 @@ loe jadapordist ridu kujul "nurk,kaugus_cm"
 jäta meelde iga nurga viimane kaugus ja mõõtmise aeg
 joonista pidevalt:
     poolringikujuline võrgustik (kaared iga 50 cm järel, kiired iga 30° järel)
-    punkt iga nurga kohta, mille kaugus on vahemikus 1–200 cm
+    punkt iga nurga kohta, mille kaugus on vahemikus 1–300 cm
     punkt muutub läbipaistvamaks ja kustub 6 sekundiga
     pühkimisjoon viimati mõõdetud nurga suunas
 ```
