@@ -3,8 +3,8 @@ Projekt Müts – 3D-prinditav korpus "kaasaskantava sõjaväeradari" stiilis.
 
 Osad (kõik prinditakse ilma tugedeta, selles asendis nagu STL-is):
   korpus.stl  – kast Arduino UNO R4 WiFi + sensorkilbi jaoks (USB-C ja toitepesa ava, käepidemed)
-  kaas.stl    – kaas, mille avasse läheb servo HS-322HD
-  mast.stl    – telg, mis liimitakse/kruvitakse servo ümmarguse hoova peale
+  kaas.stl    – kaas, mille avasse läheb servo Miuzei MF90
+  mast.stl    – telg, mis liimitakse/kruvitakse servo kahepoolse hoova peale
   antenn.stl  – kõver antenniketas koos HC-SR04 hoidikuga
 
 Käivitamine:  pip install manifold3d trimesh numpy  &&  python radar_model.py
@@ -18,8 +18,8 @@ from manifold3d import CrossSection, Manifold
 
 # === KALIBREERIMINE – muuda, kui prinditud osad ei sobi ===
 TOL = 0.3            # lõtk sobituvate osade vahel (kaas ↔ kast, tapp ↔ pesa)
-WALL = 2.4           # seina paksus
-FLOOR = 2.4          # põhja paksus
+WALL = 1.6           # seina paksus (4 joont 0,4 mm otsikuga)
+FLOOR = 1.6          # põhja paksus
 IN_X, IN_Y, IN_H = 76, 60, 66   # kasti sisemõõdud
 
 BOARD = (68.6, 53.3)                                        # UNO plaadi mõõdud
@@ -28,16 +28,17 @@ STANDOFF_H = 5
 USB_Y, USB_W, USB_H = 38.0, 14, 9      # USB-C ava keskkoht plaadi koordinaatides
 JACK_Y, JACK_W, JACK_H = 7.6, 11, 12   # toitepesa ava
 
-SERVO_BODY = (40.6, 19.8)   # HS-322HD korpus
-SERVO_SHAFT = 10.1          # võlli kaugus korpuse keskelt (piki pikemat külge)
-SERVO_HOLES = (48.0, 10.0)  # kinnitusaukude vahed (piki, risti)
-LID_T = 3
+SERVO_BODY = (22.8, 12.2)   # Miuzei MF90 (MG90S/SG90 suurus) korpus
+SERVO_SHAFT = 5.6           # võlli kaugus korpuse keskelt (piki pikemat külge)
+SERVO_HOLES = 27.8          # kahe kinnitusaugu vahe
+SERVO_SCREW_D = 1.8         # eelava servo M2 isekeermestavale kruvile
+LID_T = 2
 
-HORN_D, HORN_T = 24.0, 2.5  # servo ümmarguse hoova läbimõõt ja paksus
+HORN_L, HORN_W, HORN_T = 33.0, 7.0, 2.5  # kahepoolse hoova pikkus, laius, paksus
 MAST_H = 22
 PEG_R, PEG_H, PEG_FLAT = 6.0, 8.0, 4.5
 
-DISH_R, DISH_T = 110, 3     # antenni kõverusraadius ja paksus
+DISH_R, DISH_T = 110, 2.4   # antenni kõverusraadius ja paksus
 DISH_W_TOP, DISH_W_BOT, DISH_H = 110, 70, 65
 PCB = (45.0, 20.0, 1.6)     # HC-SR04 plaat
 SENSOR_Z = 20               # anduri plaadi alumise serva kõrgus
@@ -82,15 +83,19 @@ def korpus():
     for i in range(-2, 3):
         body -= box(IN_X / 2 - 1, OUT_X / 2 + 1, i * 8 - 1.5, i * 8 + 1.5, 25, 49)
 
-    # ribid ja käepidemed pikkadel külgedel
+    # ribid ja püstine käepide pikkadel külgedel; kõigil on alt 45° kalle, et printida ilma toeta
     for s in (1, -1):
         y_wall = s * OUT_Y / 2
+
+        def wedge(x0, x1, depth, z_top, h):
+            in_wall = box(x0, x1, *sorted((y_wall - s * 1.4, y_wall - s * 0.4)), z_top - h - depth - 2, z_top)
+            tip = box(x0, x1, *sorted((y_wall, y_wall + s * depth)), z_top - h, z_top)
+            return (in_wall + tip).hull()
+
         for z in (15, 50):
-            body += box(-OUT_X / 2 + 6, OUT_X / 2 - 6, *sorted((y_wall - s, y_wall + s * 1.5)), z, z + 3)
-        for x in (-18, 18):  # 45° kaldega jalg, et printida ilma toeta
-            body += (box(x - 2.5, x + 2.5, *sorted((y_wall - s * 2, y_wall - s)), 46, 61)
-                     + box(x - 2.5, x + 2.5, *sorted((y_wall, y_wall + s * 9)), 56, 61)).hull()
-        body += box(-20.5, 20.5, *sorted((y_wall + s * 5.5, y_wall + s * 8.5)), 56.5, 61)
+            body += wedge(-OUT_X / 2 + 6, OUT_X / 2 - 6, 1.5, z + 3, 1.5)
+        body += wedge(-4, 4, 9, 36, 3) + wedge(-4, 4, 9, 60, 3)
+        body += box(-4, 4, *sorted((y_wall + s * 6, y_wall + s * 9)), 33, 60)
     return body
 
 
@@ -101,17 +106,15 @@ def kaas():
 
     # servo: võll on kaane keskel, korpus nihkub +x suunas
     sx = SERVO_SHAFT
-    for hx in (sx - SERVO_HOLES[0] / 2, sx + SERVO_HOLES[0] / 2):
-        lid += cyl(3.5, 6, hx, 0, -6)
+    holes = (sx - SERVO_HOLES / 2, sx + SERVO_HOLES / 2)
+    for hx in holes:
+        lid += cyl(3, 6, hx, 0, -6)
     bw, bd = SERVO_BODY[0] / 2 + 0.4, SERVO_BODY[1] / 2 + 0.4
     lid -= box(sx - bw, sx + bw, -bd, bd, -7, LID_T + 1)
-    for hx in (sx - SERVO_HOLES[0] / 2, sx + SERVO_HOLES[0] / 2):
-        for hy in (-SERVO_HOLES[1] / 2, SERVO_HOLES[1] / 2):
-            lid -= cyl(1.25, 12, hx, hy, -7)
+    for hx in holes:
+        lid -= cyl(SERVO_SCREW_D / 2, 12, hx, 0, -7)
 
     lid -= box(-30, -20, -8, 8, -7, LID_T + 1)       # ava anduri juhtmetele
-    for x in (-30, 30):                               # dekoratiivsed luugid
-        lid -= box(x - 6, x + 6, -24, -14, LID_T - 0.6, LID_T + 1)
     return lid
 
 
@@ -120,8 +123,8 @@ def peg(r, flat, h, z=0):
 
 
 def mast():
-    m = cyl(17, 3) + cyl(15, MAST_H, r2=11) + peg(PEG_R, PEG_FLAT, PEG_H, MAST_H)
-    m -= cyl(HORN_D / 2 + TOL, HORN_T)               # süvend servo hoovale
+    m = cyl(HORN_L / 2 + 3, 3) + cyl(15, MAST_H, r2=11) + peg(PEG_R, PEG_FLAT, PEG_H, MAST_H)
+    m -= box(-HORN_L / 2 - TOL, HORN_L / 2 + TOL, -HORN_W / 2 - TOL, HORN_W / 2 + TOL, -1, HORN_T)  # süvend hoovale
     m -= cyl(2.75, MAST_H + PEG_H + 2, z=-1)         # ava kruvikeeraja jaoks
     return m
 

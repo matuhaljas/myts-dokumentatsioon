@@ -6,7 +6,7 @@
 */
 #include <Servo.h>
 
-// === PINID (TinkerKit: O3 = D6, O2 = D9, O1 = D10) ===
+// === PINID (sensorkilbi mustad läbivad pesad, mitte TinkerKiti pesad) ===
 const int SERVO_PIN = 6;
 const int TRIG_PIN  = 9;
 const int ECHO_PIN  = 10;
