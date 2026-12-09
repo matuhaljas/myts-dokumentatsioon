@@ -37,7 +37,5 @@ Iga meeskond **forkib** selle repo ja dokumenteerib siin oma seadme/projekti:
 ## Meeskond
 
 - Õppeaine: IFI6203.DT Robootika  
-- Autor(id): Samuel Beekmann, Marcus Haljasoks ja Kevin Saluste  
-- Aasta / semester: 2026 sügis  
-
-> NB! Ärge kustutage osi, mis on nõutud, küll aga võite lisada lisafaile (katsetused, logid, alternatiivsed skeemid jne).
+- Autor(id): Samuel Beekmann, Marcus Haljasoks, Daniel Malkov ja Kevin Saluste  
+- Aasta / semester: 2026 sügis
