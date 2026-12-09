@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1200" height="760" fill="#ffffff"/>
+  <text x="600" y="48" text-anchor="middle" font-size="28" font-weight="bold" fill="#222">Projekt Müts – ühendusskeem</text>
+  <text x="600" y="76" text-anchor="middle" font-size="16" fill="#555">Kõik juhtmed lähevad sensorkilbi mustadesse läbivatesse pesadesse (mitte TinkerKiti 3-viigulistesse pesadesse)</text>
+
+  <!-- Arduino + kilp -->
+  <rect x="60" y="120" width="360" height="460" rx="14" fill="#00878f" stroke="#005c61" stroke-width="3"/>
+  <text x="240" y="300" text-anchor="middle" font-size="24" font-weight="bold" fill="#fff">Arduino UNO R4 WiFi</text>
+  <text x="240" y="330" text-anchor="middle" font-size="18" fill="#e0f7f8">+ TinkerKit sensorkilp</text>
+  <rect x="40" y="500" width="40" height="50" rx="6" fill="#888" stroke="#555" stroke-width="2"/>
+  <text x="30" y="610" font-size="15" fill="#333">USB-C → arvuti (toide + jadaport 115200)</text>
+
+  <!-- Arduino viigud -->
+  <g font-size="18" font-weight="bold" fill="#fff" text-anchor="end">
+    <text x="400" y="176">D9</text>
+    <text x="400" y="216">D10</text>
+    <text x="400" y="336">5V</text>
+    <text x="400" y="396">GND</text>
+    <text x="400" y="486">D6</text>
+  </g>
+  <g fill="#111">
+    <rect x="412" y="162" width="16" height="16"/>
+    <rect x="412" y="202" width="16" height="16"/>
+    <rect x="412" y="322" width="16" height="16"/>
+    <rect x="412" y="382" width="16" height="16"/>
+    <rect x="412" y="472" width="16" height="16"/>
+  </g>
+
+  <!-- HC-SR04 -->
+  <rect x="760" y="100" width="380" height="180" rx="10" fill="#1f5fae" stroke="#163f73" stroke-width="3"/>
+  <circle cx="1010" cy="190" r="42" fill="#c9ced6" stroke="#666" stroke-width="3"/>
+  <circle cx="1010" cy="190" r="26" fill="#3a3a3a"/>
+  <text x="860" y="300" text-anchor="middle" font-size="20" font-weight="bold" fill="#163f73">HC-SR04 ultraheli-kaugusandur</text>
+  <g font-size="18" font-weight="bold" fill="#fff">
+    <text x="782" y="136">VCC</text>
+    <text x="782" y="176">Trig</text>
+    <text x="782" y="216">Echo</text>
+    <text x="782" y="256">GND</text>
+  </g>
+
+  <!-- Servo -->
+  <rect x="760" y="430" width="380" height="190" rx="10" fill="#2b2b2b" stroke="#111" stroke-width="3"/>
+  <circle cx="1040" cy="525" r="38" fill="#f2f2f2" stroke="#999" stroke-width="3"/>
+  <rect x="1030" y="455" width="20" height="70" rx="8" fill="#f2f2f2" stroke="#999" stroke-width="2"/>
+  <text x="950" y="645" text-anchor="middle" font-size="20" font-weight="bold" fill="#222">Servo Miuzei MF90</text>
+  <g font-size="18" font-weight="bold" fill="#fff">
+    <text x="782" y="486">signaal</text>
+    <text x="782" y="536">+ (punane)</text>
+    <text x="782" y="586">− (pruun)</text>
+  </g>
+
+  <!-- Juhtmed -->
+  <g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 5V siin -->
+    <polyline points="428,330 600,330" stroke="#d62728"/>
+    <polyline points="600,130 600,530" stroke="#d62728"/>
+    <polyline points="600,130 760,130" stroke="#d62728"/>
+    <polyline points="600,530 760,530" stroke="#d62728"/>
+    <!-- GND siin -->
+    <polyline points="428,390 660,390" stroke="#111"/>
+    <polyline points="660,250 660,580" stroke="#111"/>
+    <polyline points="660,250 760,250" stroke="#111"/>
+    <polyline points="660,580 760,580" stroke="#111"/>
+    <!-- signaalid -->
+    <polyline points="428,170 760,170" stroke="#2ca02c"/>
+    <polyline points="428,210 760,210" stroke="#1f77b4"/>
+    <polyline points="428,480 760,480" stroke="#ff8c00"/>
+  </g>
+  <!-- ühenduspunktid -->
+  <g>
+    <circle cx="600" cy="330" r="8" fill="#d62728"/>
+    <circle cx="660" cy="390" r="8" fill="#111"/>
+  </g>
+
+  <!-- Legend -->
+  <g font-size="16" fill="#333">
+    <rect x="60" y="672" width="1080" height="64" rx="8" fill="#f6f6f6" stroke="#ddd"/>
+    <line x1="80" y1="694" x2="120" y2="694" stroke="#d62728" stroke-width="6"/><text x="128" y="699">5V toide</text>
+    <line x1="230" y1="694" x2="270" y2="694" stroke="#111" stroke-width="6"/><text x="278" y="699">GND (ühine)</text>
+    <line x1="400" y1="694" x2="440" y2="694" stroke="#2ca02c" stroke-width="6"/><text x="448" y="699">Trig – D9</text>
+    <line x1="560" y1="694" x2="600" y2="694" stroke="#1f77b4" stroke-width="6"/><text x="608" y="699">Echo – D10</text>
+    <line x1="730" y1="694" x2="770" y2="694" stroke="#ff8c00" stroke-width="6"/><text x="778" y="699">Servo signaal – D6</text>
+    <text x="80" y="724" fill="#555">Kui servo tõmbleb või plaat taaskäivitub: servo + 4×AA patareidest, patareide miinus Arduino GND-ga.</text>
+  </g>
+</svg>

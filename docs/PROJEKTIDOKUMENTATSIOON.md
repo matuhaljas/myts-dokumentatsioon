@@ -7,7 +7,7 @@
 - Meie projekti eesmärk on luua ultraheliradar, mis pöörab kaugusandurit servo abil ja joonistab ümbruse kaardi arvutiekraanile.
 - Seade näitab, mis suunas ja kui kaugel on anduri ees olevad esemed. Seda saab kasutada näiteks ruumi või laua ümbruse kaardistamiseks ja liikuvate esemete jälgimiseks.
 - Iga mõõtmise kohta saadetakse arvutisse nurk ja kaugus ning neist tekib poolringikujuline radaripilt, kus esemed paistavad täppidena.
-- Peamised komponendid: Arduino UNO R4 WiFi, TinkerKit sensorkilp, HC-SR04 ultraheli-kaugusandur, servo Hitec HS-322HD.
+- Peamised komponendid: Arduino UNO R4 WiFi, TinkerKit sensorkilp, HC-SR04 ultraheli-kaugusandur, servo Miuzei MF90 (mikroservo).
 
 ---
 
@@ -20,7 +20,7 @@
 
 ## 3. Väljundite loetelu
 
-- Andur pöördub vasakule / paremale → servo Hitec HS-322HD.
+- Andur pöördub vasakule / paremale → servo Miuzei MF90 (mikroservo).
 - Mõõtetulemus liigub arvutisse → USB jadaport, iga mõõtmise kohta rida kujul `nurk,kaugus_cm`.
 - Ekraanile kuvatakse radaripilt → arvuti brauser (Chrome või Edge), mis loeb jadaporti ja joonistab punktid.
 
@@ -48,7 +48,7 @@ Reeglid kirjeldavad kavandatud käitumist ja täpsustuvad testimise käigus.
 | Arduino UNO R4 WiFi (ühilduv kloon, USB-C) | mikrokontroller, juhib andurit ja servot |
 | TinkerKit sensorkilp | toob viigud 3-viiguliste pesadena välja |
 | HC-SR04 ultraheli-kaugusandur | mõõteulatus umbes 2–400 cm |
-| Servo Hitec HS-322HD | pöörab andurit |
+| Servo Miuzei MF90 (mikroservo) | pöörab andurit |
 | Juhtmed | 4 tk andurile |
 | USB-C andmekaabel | toide ja andmeside arvutiga |
 | Teip, kuumliim või kummipael | anduri kinnitamiseks servo hoovale |
@@ -62,7 +62,9 @@ Täpsem loetelu on failis [`hardware/komponentide-loetelu.md`](../hardware/kompo
 
 ## 6. Ühendusskeem
 
-Skeemi pilt (`hardware/wiring-diagram.png`) on veel tegemata. Ühendused tekstina:
+![Ühendusskeem](../hardware/wiring-diagram.png)
+
+Skeemi lähtefail on [`hardware/wiring-diagram.svg`](../hardware/wiring-diagram.svg). Ühendused tekstina:
 
 Kõik juhtmed lähevad sensorkilbi mustadesse läbivatesse pesadesse, mitte 3-viigulistesse TinkerKiti pesadesse.
 
@@ -81,13 +83,13 @@ Kõik juhtmed lähevad sensorkilbi mustadesse läbivatesse pesadesse, mitte 3-vi
 
 **Miks mitte TinkerKiti pesad:** TinkerKiti 3-viigulise pesa viikude järjekord ei sobi tavalise servo pistikuga. Testis põrises servo pesas O3, aga ei pöördunud. Otse D6, 5V ja GND külge ühendatuna töötas servo kohe.
 
-**Servo toide:** HS-322HD võtab liikudes paarsada mA ja kinni jäädes kuni umbes 0,8 A. Kui plaat USB toitel taaskäivitub või servo tõmbleb, tuleb servole anda eraldi toide patareidest (4×AA) ja ühendada patareide miinus Arduino GND-ga.
+**Servo toide:** MF90 on väike servo ja võtab liikudes umbes 100–250 mA. Kinni jäädes võib vool olla mitusada mA. Kui plaat USB toitel taaskäivitub või servo tõmbleb, tuleb servole anda eraldi toide patareidest (4×AA) ja ühendada patareide miinus Arduino GND-ga.
 
 ---
 
 ## 7. Süsteemi juhtiv kood (või pseudokood)
 
-Kood pole veel reposse lisatud. Kavandatud loogika pseudokoodina:
+Arduino kood on failis [`src/radar_test/radar_test.ino`](../src/radar_test/radar_test.ino), radarivaade failis [`src/radar.html`](../src/radar.html). Loogika pseudokoodina:
 
 ```
 seadistus:
@@ -189,6 +191,6 @@ Hinnanguline ehitusaeg on 2–3 tundi.
 - [x] Koodi kompileerimine ja testimine riistvaraga
 - [ ] Servo toite katsetamine USB pealt
 - [ ] Anduri kinnitus ja korpus
-- [ ] Ühendusskeemi pilt `hardware/wiring-diagram.png`
+- [x] Ühendusskeemi pilt `hardware/wiring-diagram.png`
 - [x] Programmikoodi lisamine kataloogi `src/`
 - [ ] Pildid ja videod kataloogi `media/`
